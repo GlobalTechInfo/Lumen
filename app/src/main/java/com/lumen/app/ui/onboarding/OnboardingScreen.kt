@@ -1,6 +1,7 @@
 package com.lumen.app.ui.onboarding
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -111,19 +112,31 @@ fun OnboardingScreen() {
                         title = "Read your screen time",
                         body = "Lumen looks at how long apps stay open — never at what's on " +
                             "them. It needs one switch in your system settings. On newer " +
-                            "Android versions that switch lives under Restricted settings, " +
-                            "so it takes one extra step.",
+                            "Android versions that switch is locked until Lumen is allowed " +
+                            "unrestricted settings.",
                         steps = listOf(
-                            "Tap the button below to open your phone settings",
-                            "Find Lumen — on newer Android it's listed under Restricted " +
-                                "or Not allowed",
-                            "Turn Lumen on, then come back — Lumen picks it up automatically",
+                            "Open Lumen's app info page with the button below",
+                            "Tap the three dots in the top right and allow " +
+                                "unrestricted settings",
+                            "Then open the usage access settings and turn Lumen on",
                         ),
                         granted = usageGranted,
                         grantedLabel = "Access granted",
-                        buttonLabel = "Open phone settings",
+                        buttonLabel = "Open app info",
                         onPrimary = {
-                            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        },
+                        middleSlot = {
+                            PrimaryButton("Open usage access settings") {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
+                                )
+                            }
                         },
                         onSecondary = { scope.launch { pagerState.animateScrollToPage(2) } },
                         secondaryLabel = "I've already allowed it",
