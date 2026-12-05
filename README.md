@@ -21,7 +21,7 @@ except through two explicit, encrypted, consent-based paths you control:
 ## Features
 
 **Track**
-- Daily screen time with a goal ring, pickup count, and notification count
+- Daily screen time with a goal ring and pickup count
 - Weekly/monthly reports with insights, per-app breakdowns, and a 7×24 hourly heatmap
 - Day mood tags, first-app vows, and a weekly time-bank of minutes saved under your goal
 
@@ -55,7 +55,6 @@ Lumen asks for the minimum needed to work, and each permission has a purpose:
 | Permission | Why |
 |---|---|
 | Usage access | Count screen time, pickups, and per-app usage (the core of the app) |
-| Notifications access | Count notifications per app (optional, can be disabled) |
 | Notifications | Alert you about goals, knocks, recaps, and celebrations |
 | Nearby devices / Wi-Fi | Find the linked phone on your local network for Watch sync |
 | Camera | Scan the pairing QR code (optional — links can be entered by code) |

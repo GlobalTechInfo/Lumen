@@ -10,7 +10,6 @@ import androidx.work.WorkManager
 import com.lumen.app.data.db.LumenDatabase
 import com.lumen.app.data.focus.FocusRepository
 import com.lumen.app.data.link.LinkRepository
-import com.lumen.app.data.notifications.NotificationRepository
 import com.lumen.app.data.prefs.LumenSettings
 import com.lumen.app.data.prefs.SettingsRepository
 import com.lumen.app.data.usage.UsageRepository
@@ -33,12 +32,11 @@ class AppContainer(val context: Context) {
 
     private val database: LumenDatabase by lazy {
         Room.databaseBuilder(context, LumenDatabase::class.java, "lumen.db")
-            .addMigrations(LumenDatabase.MIGRATION_1_2)
+            .addMigrations(LumenDatabase.MIGRATION_1_2, LumenDatabase.MIGRATION_2_3)
             .build()
     }
 
     val appInfo = AppInfo(context)
-    val notificationRepository = NotificationRepository(database.notificationEventDao())
     val focusRepository = FocusRepository(database.focusSessionDao())
     val usageRepository: UsageRepository by lazy {
         UsageRepository(
@@ -47,7 +45,6 @@ class AppContainer(val context: Context) {
             summaryDao = database.dailySummaryDao(),
             appUsageDao = database.appUsageDayDao(),
             focusDao = database.focusSessionDao(),
-            notifDao = database.notificationEventDao(),
         )
     }
 

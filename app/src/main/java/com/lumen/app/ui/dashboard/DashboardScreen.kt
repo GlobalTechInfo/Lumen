@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.HorizontalRule
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Timer
@@ -672,12 +671,6 @@ private fun TodayRing(screenTimeMs: Long, goalMs: Long, today: com.lumen.app.dom
                     value = "${today.unlocks}",
                     label = "Pickups",
                     tint = Periwinkle,
-                )
-                MetricChip(
-                    icon = Icons.Rounded.Notifications,
-                    value = "${today.notificationCount}",
-                    label = "Notifications",
-                    tint = Amber,
                 )
                 MetricChip(
                     icon = Icons.Rounded.Schedule,

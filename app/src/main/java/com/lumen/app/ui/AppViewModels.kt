@@ -77,7 +77,7 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
         } else {
             TimeUtils.today().minusDays(14)
         }
-        val history = usage.history(installDay, settings.excludedPackages, settings.notificationTracking)
+        val history = usage.history(installDay, settings.excludedPackages)
         val week = history.takeLast(7)
         val today = week.lastOrNull()
         val todayEpoch = today?.date?.toEpochDay() ?: 0L
@@ -311,8 +311,6 @@ data class ReportsState(
     val history: List<DayStats> = emptyList(),
     val insights: List<Insight> = emptyList(),
     val weekComparison: List<ComparisonRow> = emptyList(),
-    val offendersWeek: List<AppUsage> = emptyList(),
-    val offendersMonth: List<AppUsage> = emptyList(),
     val hourly: Map<java.time.LocalDate, IntArray> = emptyMap(),
 )
 
@@ -327,7 +325,6 @@ private fun buildComparison(week: List<DayStats>, previous: List<DayStats>): Lis
     if (week.isEmpty() || previous.isEmpty()) return emptyList()
     val screenDelta = sum(week) { it.screenTimeMs } - sum(previous) { it.screenTimeMs }
     val unlockDelta = sum(week) { it.unlocks.toLong() } - sum(previous) { it.unlocks.toLong() }
-    val notifDelta = sum(week) { it.notificationCount.toLong() } - sum(previous) { it.notificationCount.toLong() }
     val focusDelta = sum(week) { it.focusMinutes.toLong() } - sum(previous) { it.focusMinutes.toLong() }
     fun signedCount(value: Long): String =
         if (value == 0L) "Same as last week"
@@ -338,7 +335,6 @@ private fun buildComparison(week: List<DayStats>, previous: List<DayStats>): Lis
     return listOf(
         ComparisonRow("Screen time", signedDuration(screenDelta), screenDelta <= 0L),
         ComparisonRow("Pickups", signedCount(unlockDelta), unlockDelta <= 0L),
-        ComparisonRow("Alerts", signedCount(notifDelta), notifDelta <= 0L),
         ComparisonRow("Focus", signedCount(focusDelta), focusDelta >= 0L),
     )
 }
@@ -372,13 +368,10 @@ class ReportsViewModel(private val container: AppContainer) : ViewModel() {
         } else {
             TimeUtils.today().minusDays(30)
         }
-        val history = usage.history(installDay, settings.excludedPackages, settings.notificationTracking)
+        val history = usage.history(installDay, settings.excludedPackages)
         val today = TimeUtils.today()
         val week = history.takeLast(7)
         val previous = history.takeLast(14).take(7)
-        val nowMs = System.currentTimeMillis()
-        val monthStart = TimeUtils.startOfDay(today.minusDays(29))
-        val weekStart = TimeUtils.startOfDay(today.minusDays(6))
         _state.update {
             it.copy(
                 loading = false,
@@ -386,8 +379,6 @@ class ReportsViewModel(private val container: AppContainer) : ViewModel() {
                 history = history.asReversed(),
                 insights = InsightEngine.generate(history.asReversed(), settings.dailyGoalMinutes.toLong()),
                 weekComparison = buildComparison(week, previous),
-                offendersWeek = usage.notificationOffenders(weekStart, nowMs),
-                offendersMonth = usage.notificationOffenders(monthStart, nowMs),
                 hourly = usage.hourlyUsage((0L..6L).map { today.minusDays(it) }),
             )
         }

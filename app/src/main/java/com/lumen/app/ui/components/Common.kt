@@ -22,7 +22,6 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TouchApp
@@ -229,7 +228,6 @@ fun InsightRow(insight: Insight, modifier: Modifier = Modifier) {
         InsightIcon.TIME -> Icons.Rounded.Schedule to Periwinkle
         InsightIcon.PICKUPS -> Icons.Rounded.TouchApp to Periwinkle
         InsightIcon.APPS -> Icons.Rounded.Apps to Mint
-        InsightIcon.NOTIFICATIONS -> Icons.Rounded.Notifications to Amber
         InsightIcon.FOCUS -> Icons.Rounded.Bolt to Mint
     }
     val (icon, tint) = pair

@@ -88,7 +88,6 @@ class FamilyViewModel(private val container: AppContainer) : ViewModel() {
             val week = container.usageRepository.history(
                 today.minusDays(6),
                 settings.excludedPackages,
-                settings.notificationTracking,
             )
             _state.update {
                 it.copy(

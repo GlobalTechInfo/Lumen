@@ -17,7 +17,6 @@ private val Context.dataStore by preferencesDataStore(name = "lumen_settings")
 data class LumenSettings(
     val dailyGoalMinutes: Int = 180,
     val excludedPackages: Set<String> = emptySet(),
-    val notificationTracking: Boolean = true,
     val onboarded: Boolean = false,
     val installedEpochDay: Long = 0L,
     val darkTheme: Boolean = true,
@@ -45,7 +44,6 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val DAILY_GOAL = intPreferencesKey("daily_goal_minutes")
         val EXCLUDED = stringSetPreferencesKey("excluded_packages")
-        val NOTIFICATION_TRACKING = booleanPreferencesKey("notification_tracking")
         val ONBOARDED = booleanPreferencesKey("onboarded")
         val INSTALLED_DAY = longPreferencesKey("installed_epoch_day")
         val DARK_THEME = booleanPreferencesKey("dark_theme")
@@ -71,7 +69,6 @@ class SettingsRepository(private val context: Context) {
         LumenSettings(
             dailyGoalMinutes = prefs[Keys.DAILY_GOAL] ?: 180,
             excludedPackages = prefs[Keys.EXCLUDED] ?: emptySet(),
-            notificationTracking = prefs[Keys.NOTIFICATION_TRACKING] ?: true,
             onboarded = prefs[Keys.ONBOARDED] ?: false,
             installedEpochDay = prefs[Keys.INSTALLED_DAY] ?: 0L,
             darkTheme = prefs[Keys.DARK_THEME] ?: true,
@@ -115,10 +112,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setExcluded(packages: Set<String>) {
         context.dataStore.edit { it[Keys.EXCLUDED] = packages }
-    }
-
-    suspend fun setNotificationTracking(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.NOTIFICATION_TRACKING] = enabled }
     }
 
     suspend fun setOnboarded() {

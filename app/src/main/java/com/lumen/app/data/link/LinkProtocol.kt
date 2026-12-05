@@ -249,7 +249,6 @@ object LinkProtocol {
         .put("d", day.date.toEpochDay())
         .put("s", day.screenTimeMs)
         .put("u", day.unlocks)
-        .put("n", day.notificationCount)
         .put("f", day.focusMinutes)
         .put(
             "a",
@@ -259,8 +258,7 @@ object LinkProtocol {
                         JSONObject()
                             .put("p", app.packageName)
                             .put("l", app.label)
-                            .put("s", app.timeMs)
-                            .put("n", app.notifications),
+                            .put("s", app.timeMs),
                     )
                 }
             },
@@ -303,7 +301,6 @@ object LinkProtocol {
                     packageName = a.optString("p"),
                     label = a.optString("l"),
                     timeMs = a.optLong("s"),
-                    notifications = a.optInt("n"),
                     hue = 0f,
                 )
             }
@@ -312,7 +309,6 @@ object LinkProtocol {
             date = LocalDate.ofEpochDay(json.optLong("d")),
             screenTimeMs = json.optLong("s"),
             unlocks = json.optInt("u"),
-            notificationCount = json.optInt("n"),
             focusMinutes = json.optInt("f"),
             apps = apps,
         )

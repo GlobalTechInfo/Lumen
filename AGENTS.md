@@ -43,7 +43,7 @@ Lumen is an **offline-first Android screen-time app**. Core identity:
 - **Layout:** all Kotlin under `app/src/main/java/com/lumen/app/`:
   - `domain/` — pure logic (StreakCalculator, InsightEngine, Achievements, TimeUtils, models)
   - `data/` — Room (`db/`), DataStore (`prefs/`), usage (`usage/`), P2P link (`link/`),
-    WorkManager workers, notification capture
+    WorkManager workers
   - `ui/` — screens + view models (`dashboard/`, `reports/`, `focus/`, `family/`, `settings/`),
     shared `ui/components/` (GlassCard, SectionTitle, EmptyState, AppIcon, GlowRing),
     theme colors in `ui/theme/`

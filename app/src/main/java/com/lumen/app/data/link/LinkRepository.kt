@@ -188,7 +188,6 @@ class LinkRepository(
                     dateEpochDay = day.date.toEpochDay(),
                     screenTimeMs = day.screenTimeMs,
                     unlocks = day.unlocks,
-                    notificationCount = day.notificationCount,
                     focusMinutes = day.focusMinutes,
                     syncedAtMs = now,
                 )
@@ -206,7 +205,6 @@ class LinkRepository(
                     date = LocalDate.ofEpochDay(row.dateEpochDay),
                     screenTimeMs = row.screenTimeMs,
                     unlocks = row.unlocks,
-                    notificationCount = row.notificationCount,
                     focusMinutes = row.focusMinutes,
                     apps = emptyList(),
                 )
@@ -366,7 +364,6 @@ class LinkRepository(
                 val history = usageRepository.history(
                     minOf(start, TimeUtils.today().minusDays(6)),
                     settings.excludedPackages,
-                    settings.notificationTracking,
                 )
                 today = history.lastOrNull()
                 week = history.takeLast(7)
@@ -734,7 +731,6 @@ class LinkRepository(
         val history = usageRepository.history(
             TimeUtils.today().minusDays(29),
             settings.excludedPackages,
-            settings.notificationTracking,
         )
         val peer = PeerInfo(
             id = LumenCrypto.shortId(LumenCrypto.publicKeyBytes(identity.public)),
@@ -763,7 +759,6 @@ class LinkRepository(
                 dateEpochDay = day.date.toEpochDay(),
                 screenTimeMs = day.screenTimeMs,
                 unlocks = day.unlocks,
-                notificationCount = day.notificationCount,
                 focusMinutes = day.focusMinutes,
                 syncedAtMs = now,
             )
@@ -799,7 +794,6 @@ class LinkRepository(
         val history = usageRepository.history(
             TimeUtils.today().minusDays(6),
             settings.excludedPackages,
-            settings.notificationTracking,
         )
         return ChildSnapshot(
             syncedAtMs = System.currentTimeMillis(),

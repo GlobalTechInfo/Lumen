@@ -28,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -589,12 +588,6 @@ private fun PeerCard(peer: PeerInfo, state: FamilyState, vm: FamilyViewModel) {
                         value = "${today.unlocks}",
                         label = "Pickups",
                         tint = Amber,
-                    )
-                    MetricChip(
-                        icon = Icons.Rounded.Notifications,
-                        value = "${today.notificationCount}",
-                        label = "Alerts",
-                        tint = Mint,
                     )
                 }
                 if (today.apps.isNotEmpty()) {

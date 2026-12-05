@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.UploadFile
@@ -256,69 +255,6 @@ fun SettingsScreen() {
             }
         }
 
-        item {
-            SectionTitle("Notifications")
-            Spacer(Modifier.height(10.dp))
-            GlassCard {
-                SwitchRow(
-                    icon = Icons.Rounded.Notifications,
-                    title = "Count notifications",
-                    subtitle = if (state.notificationAccessEnabled) {
-                        "Active — Lumen records how many arrive"
-                    } else {
-                        "Needs the notification listener permission"
-                    },
-                    checked = settings.notificationTracking,
-                    onChecked = vm::setNotificationTracking,
-                )
-                if (settings.notificationTracking && !state.notificationAccessEnabled) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        "Android hides this behind \"restricted settings\". Three quick steps:",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    Uri.parse("package:${context.packageName}"),
-                                ),
-                            )
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Amber,
-                            contentColor = com.lumen.app.ui.theme.Ink,
-                        ),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) {
-                        Text("1 · Open Lumen's app page", fontWeight = FontWeight.SemiBold)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "2 · On that page tap ⋮ (top right) → \"Allow restricted settings\"",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = TextMuted,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = {
-                            context.startActivity(
-                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
-                            )
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) {
-                        Text("3 · Open notification access", fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-        }
 
         item {
             SectionTitle("Appearance")
@@ -651,8 +587,8 @@ fun SettingsScreen() {
                         Text("Private by design", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            "All your usage data, focus sessions, and notification counts " +
-                                "live only on this device. Lumen has no account, no cloud, no trackers.",
+                            "All your usage data and focus sessions live only on this device. " +
+                                "Lumen has no account, no cloud, no trackers.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -917,7 +853,7 @@ private fun AppToggleRow(candidate: AppCandidate, onToggle: (String) -> Unit) {
 private fun uninstallApp(context: android.content.Context, packageName: String) {
     runCatching {
         context.startActivity(
-            Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:$packageName")),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
         )
     }
 }

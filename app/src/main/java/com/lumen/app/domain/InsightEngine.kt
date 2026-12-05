@@ -59,19 +59,6 @@ object InsightEngine {
                     )
                 }
             }
-            if (y.notificationCount > 100) {
-                insights += Insight(
-                    InsightIcon.NOTIFICATIONS,
-                    "Notification overload",
-                    "${y.notificationCount} notifications pulled at you yesterday.",
-                )
-            } else if (y.isComplete && y.notificationCount in 1..10) {
-                insights += Insight(
-                    InsightIcon.PRAISE,
-                    "A quiet phone",
-                    "Only ${y.notificationCount} notifications yesterday. Beautifully quiet.",
-                )
-            }
         }
 
         val week = days.filter { it.date >= today.minusDays(7) }

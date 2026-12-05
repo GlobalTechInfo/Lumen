@@ -1,15 +1,9 @@
 package com.lumen.app.data.db
 
-import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-
-data class PackageCount(
-    @ColumnInfo(name = "packageName") val packageName: String,
-    @ColumnInfo(name = "total") val count: Int,
-)
 
 @Dao
 interface DailySummaryDao {
@@ -51,27 +45,6 @@ interface FocusSessionDao {
 
     @Query("SELECT * FROM focus_session WHERE startEpochMs BETWEEN :start AND :end ORDER BY startEpochMs DESC")
     suspend fun getBetween(start: Long, end: Long): List<FocusSessionEntity>
-}
-
-@Dao
-interface NotificationEventDao {
-    @Insert
-    suspend fun insert(event: NotificationEventEntity)
-
-    @Query("SELECT COUNT(*) FROM notification_event WHERE epochMs BETWEEN :start AND :end")
-    suspend fun countBetween(start: Long, end: Long): Int
-
-    @Query("SELECT COUNT(*) FROM notification_event WHERE epochMs BETWEEN :start AND :end AND packageName = :packageName")
-    suspend fun countForApp(packageName: String, start: Long, end: Long): Int
-
-    @Query(
-        "SELECT packageName, COUNT(*) AS total FROM notification_event " +
-            "WHERE epochMs BETWEEN :start AND :end GROUP BY packageName ORDER BY total DESC",
-    )
-    suspend fun countByPackage(start: Long, end: Long): List<PackageCount>
-
-    @Query("DELETE FROM notification_event WHERE epochMs < :before")
-    suspend fun deleteOlderThan(before: Long)
 }
 
 @Dao

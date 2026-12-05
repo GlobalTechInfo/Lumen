@@ -19,7 +19,6 @@ data class AppCandidate(
 data class SettingsState(
     val settings: LumenSettings = LumenSettings(),
     val candidateApps: List<AppCandidate> = emptyList(),
-    val notificationAccessEnabled: Boolean = false,
     val usageAccessEnabled: Boolean = false,
     val underTracking: Boolean = false,
     val extensions: List<Triple<Long, String, String?>> = emptyList(),
@@ -78,7 +77,6 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         settings = settings,
                         candidateApps = apps,
-                        notificationAccessEnabled = container.usageRepository.isNotificationAccessEnabled(),
                         usageAccessEnabled = container.usageRepository.hasUsageAccess(),
                         extensions = container.settingsRepository.allExtensions(),
                         orphans = orphans,
@@ -93,7 +91,6 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun refreshPermissions() {
         _state.update {
             it.copy(
-                notificationAccessEnabled = container.usageRepository.isNotificationAccessEnabled(),
                 usageAccessEnabled = container.usageRepository.hasUsageAccess(),
             )
         }
@@ -109,11 +106,6 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setDark(dark: Boolean) {
         viewModelScope.launch { container.settingsRepository.setDarkTheme(dark) }
-    }
-
-    fun setNotificationTracking(enabled: Boolean) {
-        container.notificationRepository.enabled = enabled
-        viewModelScope.launch { container.settingsRepository.setNotificationTracking(enabled) }
     }
 
     fun toggleExcluded(packageName: String) {
@@ -161,10 +153,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             val settings = _state.value.settings
             onReady(
-                container.usageRepository.exportJson(
-                    settings.excludedPackages,
-                    settings.notificationTracking,
-                ),
+                container.usageRepository.exportJson(settings.excludedPackages),
             )
         }
     }
