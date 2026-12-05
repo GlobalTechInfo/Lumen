@@ -2,13 +2,12 @@ package com.lumen.app.domain
 
 import java.time.LocalDate
 
-enum class InsightIcon { TIME, PICKUPS, APPS, NOTIFICATIONS, STREAK, FOCUS, PRAISE, WARNING }
+enum class InsightIcon { TIME, PICKUPS, APPS, STREAK, FOCUS, PRAISE, WARNING }
 
 data class AppUsage(
     val packageName: String,
     val label: String,
     val timeMs: Long,
-    val notifications: Int,
     val hue: Float,
 )
 
@@ -16,7 +15,6 @@ data class DayStats(
     val date: LocalDate,
     val screenTimeMs: Long,
     val unlocks: Int,
-    val notificationCount: Int,
     val focusMinutes: Int,
     val apps: List<AppUsage>,
 ) {

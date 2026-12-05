@@ -18,11 +18,10 @@ class SummaryWorker(appContext: Context, params: WorkerParameters) : CoroutineWo
         val container = (applicationContext as LumenApp).container
         val settings = container.currentSettings.value
         val repo = container.usageRepository
-        repo.persistDay(TimeUtils.today(), settings.excludedPackages, settings.notificationTracking)
-        repo.persistDay(TimeUtils.today().minusDays(1), settings.excludedPackages, settings.notificationTracking)
-        repo.purgeOldNotificationEvents()
+        repo.persistDay(TimeUtils.today(), settings.excludedPackages)
+        repo.persistDay(TimeUtils.today().minusDays(1), settings.excludedPackages)
         if (TimeUtils.today().dayOfWeek == java.time.DayOfWeek.MONDAY) {
-            postWeeklyRecap(container, settings.excludedPackages, settings.notificationTracking, settings)
+            postWeeklyRecap(container, settings.excludedPackages, settings)
         }
         return Result.success()
     }
@@ -30,7 +29,6 @@ class SummaryWorker(appContext: Context, params: WorkerParameters) : CoroutineWo
     private suspend fun postWeeklyRecap(
         container: AppContainer,
         excluded: Set<String>,
-        trackNotifications: Boolean,
         settings: com.lumen.app.data.prefs.LumenSettings,
     ) {
         if (ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS)
@@ -40,7 +38,7 @@ class SummaryWorker(appContext: Context, params: WorkerParameters) : CoroutineWo
         }
         val today = TimeUtils.today()
         val weekStart = today.minusDays(7)
-        val week = container.usageRepository.history(weekStart, excluded, trackNotifications)
+        val week = container.usageRepository.history(weekStart, excluded)
             .filter { it.date in weekStart..today.minusDays(1) }
         if (week.isEmpty()) return
         val totalMs = week.sumOf { it.screenTimeMs }

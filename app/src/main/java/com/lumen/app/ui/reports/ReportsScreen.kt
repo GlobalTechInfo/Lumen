@@ -288,36 +288,6 @@ fun ReportsScreen(onAppClick: (String, String) -> Unit) {
                 }
 
                 item {
-                    val offenders = if (monthMode) state.offendersMonth else state.offendersWeek
-                    if (offenders.isNotEmpty()) {
-                        SectionTitle("Notification offenders")
-                        Spacer(Modifier.height(10.dp))
-                        GlassCard {
-                            offenders.take(6).forEachIndexed { i, app ->
-                                Row(
-                                    Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        app.label,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        modifier = Modifier.weight(1f),
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        "${app.notifications} pings",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (app.notifications > 50) Rose else TextMuted,
-                                    )
-                                }
-                                if (i < 5) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            }
-                        }
-                    }
-                }
-
-                item {
                     SectionTitle("Insights")
                     Spacer(Modifier.height(10.dp))
                     GlassCard {
@@ -422,12 +392,9 @@ private fun aggregateApps(days: List<DayStats>): List<AppUsage> {
         for (app in day.apps) {
             val existing = map[app.packageName]
             if (existing == null) {
-                map[app.packageName] = app.copy(notifications = app.notifications)
+                map[app.packageName] = app
             } else {
-                map[app.packageName] = existing.copy(
-                    timeMs = existing.timeMs + app.timeMs,
-                    notifications = existing.notifications + app.notifications,
-                )
+                map[app.packageName] = existing.copy(timeMs = existing.timeMs + app.timeMs)
             }
         }
     }

@@ -9,7 +9,6 @@ data class DailySummaryEntity(
     @PrimaryKey val dateEpochDay: Long,
     val screenTimeMs: Long,
     val unlocks: Int,
-    val notificationCount: Int,
     val focusMinutes: Int,
 )
 
@@ -23,7 +22,6 @@ data class AppUsageDayEntity(
     val packageName: String,
     val label: String,
     val timeMs: Long,
-    val notifications: Int,
 )
 
 @Entity(tableName = "focus_session")
@@ -33,13 +31,6 @@ data class FocusSessionEntity(
     val endEpochMs: Long?,
     val targetMinutes: Int,
     val completed: Boolean,
-)
-
-@Entity(tableName = "notification_event")
-data class NotificationEventEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val packageName: String,
-    val epochMs: Long,
 )
 
 @Entity(
@@ -52,7 +43,6 @@ data class PeerDayEntity(
     val dateEpochDay: Long,
     val screenTimeMs: Long,
     val unlocks: Int,
-    val notificationCount: Int,
     val focusMinutes: Int,
     val syncedAtMs: Long,
 )

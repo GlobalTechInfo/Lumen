@@ -20,7 +20,6 @@ object ReportImageRenderer {
     private val text = 0xFFF3F4F8.toInt()
     private val muted = 0xFF9AA3B8.toInt()
     private val amber = 0xFFFFD166.toInt()
-    private val mint = 0xFF7BE0A8.toInt()
     private val periwinkle = 0xFF8FA8FF.toInt()
 
     fun render(
@@ -35,10 +34,22 @@ object ReportImageRenderer {
         val titleSize = 44f
         val baseHeight = 900f
         val metricY = 330f
-        val appsStart = 470f
+        val appsStart = 700f
         val appRowH = 78f
-        val rows = minOf(days.size, 5)
-        val h = (baseHeight + rows * appRowH).toInt()
+        val apps = days
+            .flatMap { it.apps }
+            .groupBy { it.packageName }
+            .map { (pkg, list) ->
+                com.lumen.app.domain.AppUsage(
+                    packageName = pkg,
+                    label = list.first().label,
+                    timeMs = list.sumOf { it.timeMs },
+                    hue = list.first().hue,
+                )
+            }
+            .sortedByDescending { it.timeMs }
+            .take(5)
+        val h = (baseHeight + apps.size * appRowH).toInt()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(bg)
@@ -62,6 +73,12 @@ object ReportImageRenderer {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = amber }
+        val appValuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = text
+            textSize = 34f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.RIGHT
+        }
         val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF22304F.toInt() }
 
         canvas.drawText(title, pad, 100f, titlePaint)
@@ -70,51 +87,35 @@ object ReportImageRenderer {
 
         val totalMs = days.sumOf { it.screenTimeMs }
         val unlocks = days.sumOf { it.unlocks.toLong() }
-        val alerts = days.sumOf { it.notificationCount.toLong() }
         val focus = days.sumOf { it.focusMinutes.toLong() }
         drawMetric(canvas, pad, metricY, "Screen time", TimeUtils.formatDuration(totalMs), amber, w)
         drawMetric(canvas, pad, metricY + 80f, "Pickups", unlocks.toString(), periwinkle, w)
-        drawMetric(canvas, pad, metricY + 160f, "Alerts", alerts.toString(), mint, w)
-        drawMetric(canvas, pad, metricY + 240f, "Focus", "$focus min", text, w)
+        drawMetric(canvas, pad, metricY + 160f, "Focus", "$focus min", text, w)
 
         val goalMs = goalMinutes * 60_000L
         val fraction = if (goalMs > 0) (totalMs.toFloat() / goalMs).coerceIn(0f, 1f) else 0f
         canvas.drawRoundRect(
-            RectF(pad, metricY + 320f, w - pad, metricY + 332f),
+            RectF(pad, metricY + 240f, w - pad, metricY + 252f),
             10f, 10f, trackPaint,
         )
         canvas.drawRoundRect(
-            RectF(pad, metricY + 320f, pad + (w - 2 * pad) * fraction, metricY + 332f),
+            RectF(pad, metricY + 240f, pad + (w - 2 * pad) * fraction, metricY + 252f),
             10f, 10f, barPaint,
         )
         canvas.drawText(
             "Goal: ${TimeUtils.formatDuration(totalMs)} of ${goalMinutes} min",
             pad,
-            metricY + 380f,
+            metricY + 300f,
             labelPaint,
         )
 
-        val apps = days
-            .flatMap { it.apps }
-            .groupBy { it.packageName }
-            .map { (pkg, list) ->
-                com.lumen.app.domain.AppUsage(
-                    packageName = pkg,
-                    label = list.first().label,
-                    timeMs = list.sumOf { it.timeMs },
-                    notifications = list.sumOf { it.notifications },
-                    hue = list.first().hue,
-                )
-            }
-            .sortedByDescending { it.timeMs }
-            .take(5)
         if (apps.isNotEmpty()) {
             canvas.drawText("Top apps", pad, appsStart, valuePaint)
             val maxMs = apps.first().timeMs.coerceAtLeast(1L)
             apps.forEachIndexed { i, app ->
                 val y = appsStart + 40f + i * appRowH
                 canvas.drawText(app.label, pad, y, labelPaint)
-                canvas.drawText(TimeUtils.formatDuration(app.timeMs), w - pad, y, valuePaint)
+                canvas.drawText(TimeUtils.formatDuration(app.timeMs), w - pad, y, appValuePaint)
                 val barTop = y + 18f
                 val barW = (w - 2 * pad) * (app.timeMs.toFloat() / maxMs)
                 canvas.drawRoundRect(RectF(pad, barTop, pad + barW, barTop + 10f), 5f, 5f, barPaint)
@@ -144,6 +145,7 @@ object ReportImageRenderer {
             color = tint
             textSize = 34f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.RIGHT
         }
         canvas.drawText(label, pad, y, labelPaint)
         canvas.drawText(value, w - pad, y, valuePaint)

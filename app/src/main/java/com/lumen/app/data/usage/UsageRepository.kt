@@ -6,13 +6,11 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.os.Process
-import android.provider.Settings
 import com.lumen.app.data.db.AppUsageDayDao
 import com.lumen.app.data.db.AppUsageDayEntity
 import com.lumen.app.data.db.DailySummaryDao
 import com.lumen.app.data.db.DailySummaryEntity
 import com.lumen.app.data.db.FocusSessionDao
-import com.lumen.app.data.db.NotificationEventDao
 import com.lumen.app.domain.AppDailyPoint
 import com.lumen.app.domain.AppTimelineSlice
 import com.lumen.app.domain.AppUsage
@@ -29,7 +27,6 @@ class UsageRepository(
     private val summaryDao: DailySummaryDao,
     private val appUsageDao: AppUsageDayDao,
     private val focusDao: FocusSessionDao,
-    private val notifDao: NotificationEventDao,
 ) {
     private val usm: UsageStatsManager
         get() = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -44,15 +41,7 @@ class UsageRepository(
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    fun isNotificationAccessEnabled(): Boolean {
-        val flat = Settings.Secure.getString(
-            context.contentResolver,
-            "enabled_notification_listeners",
-        ) ?: return false
-        return flat.split(':').any { it.contains(context.packageName) }
-    }
-
-    suspend fun todayStats(excluded: Set<String>, trackNotifications: Boolean): DayStats {
+    suspend fun todayStats(excluded: Set<String>): DayStats {
         val date = TimeUtils.today()
         val start = TimeUtils.startOfDay(date)
         val now = System.currentTimeMillis()
@@ -62,12 +51,11 @@ class UsageRepository(
             start,
             now,
             excluded,
-            trackNotifications,
             if (eventUsage.isNotEmpty()) eventUsage else null,
         )
     }
 
-    suspend fun history(from: LocalDate, excluded: Set<String>, trackNotifications: Boolean): List<DayStats> {
+    suspend fun history(from: LocalDate, excluded: Set<String>): List<DayStats> {
         val today = TimeUtils.today()
         if (from > today) return emptyList()
         val summaries = summaryDao.getBetween(from.toEpochDay(), today.toEpochDay())
@@ -76,7 +64,7 @@ class UsageRepository(
             .groupBy { it.dateEpochDay }
         return TimeUtils.daysInRange(from, today).map { date ->
             if (date == today) {
-                todayStats(excluded, trackNotifications)
+                todayStats(excluded)
             } else {
                 val day = date.toEpochDay()
                 val summary = summaries[day]
@@ -84,7 +72,6 @@ class UsageRepository(
                     date = date,
                     screenTimeMs = summary?.screenTimeMs ?: 0L,
                     unlocks = summary?.unlocks ?: 0,
-                    notificationCount = summary?.notificationCount ?: 0,
                     focusMinutes = summary?.focusMinutes ?: 0,
                     apps = (appRows[day] ?: emptyList()).map { it.toAppUsage() },
                 )
@@ -92,14 +79,13 @@ class UsageRepository(
         }
     }
 
-    suspend fun persistDay(date: LocalDate, excluded: Set<String>, trackNotifications: Boolean) {
+    suspend fun persistDay(date: LocalDate, excluded: Set<String>) {
         val now = System.currentTimeMillis()
         val start = TimeUtils.startOfDay(date)
         val end = TimeUtils.endOfDay(date)
         if (start > now) return
         val endMs = minOf(end, now + 1)
         val (appMap, pickups) = computeEvents(start, endMs, excluded)
-        val notifCount = if (trackNotifications) notifDao.countBetween(start, endMs) else 0
         val focusMinutes = focusDao.getBetween(start, endMs)
             .sumOf { (it.endEpochMs ?: endMs).minus(it.startEpochMs).coerceAtLeast(0) / 60000 }
         val screenTime = appMap.values.sum()
@@ -108,7 +94,6 @@ class UsageRepository(
                 dateEpochDay = date.toEpochDay(),
                 screenTimeMs = screenTime,
                 unlocks = pickups,
-                notificationCount = notifCount,
                 focusMinutes = focusMinutes.toInt(),
             ),
         )
@@ -120,25 +105,10 @@ class UsageRepository(
                     packageName = pkg,
                     label = appInfo.label(pkg),
                     timeMs = ms,
-                    notifications = 0,
                 )
             },
         )
     }
-
-    suspend fun notificationOffenders(start: Long, end: Long): List<AppUsage> =
-        notifDao.countByPackage(start, end)
-            .mapNotNull { row ->
-                if (row.count <= 0) return@mapNotNull null
-                AppUsage(
-                    packageName = row.packageName,
-                    label = appInfo.label(row.packageName),
-                    timeMs = 0L,
-                    notifications = row.count,
-                    hue = Palette.hueFor(row.packageName),
-                )
-            }
-            .sortedByDescending { it.notifications }
 
     suspend fun hourlyUsage(days: List<LocalDate>): Map<LocalDate, IntArray> =
         withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -181,9 +151,9 @@ class UsageRepository(
             result
         }
 
-    suspend fun exportJson(excluded: Set<String>, trackNotifications: Boolean): String {
+    suspend fun exportJson(excluded: Set<String>): String {
         val from = TimeUtils.today().minusDays(29)
-        val days = history(from, excluded, trackNotifications)
+        val days = history(from, excluded)
         val json = org.json.JSONObject()
             .put("v", 1)
             .put("app", "Lumen")
@@ -212,7 +182,6 @@ class UsageRepository(
                 dateEpochDay = day.date.toEpochDay(),
                 screenTimeMs = day.screenTimeMs,
                 unlocks = day.unlocks,
-                notificationCount = day.notificationCount,
                 focusMinutes = day.focusMinutes,
             )
             appRows += day.apps.map { app ->
@@ -221,7 +190,6 @@ class UsageRepository(
                     packageName = app.packageName,
                     label = app.label,
                     timeMs = app.timeMs,
-                    notifications = app.notifications,
                 )
             }
             imported++
@@ -231,10 +199,6 @@ class UsageRepository(
             appUsageDao.upsertAll(appRows)
         }
         return imported
-    }
-
-    suspend fun purgeOldNotificationEvents() {
-        notifDao.deleteOlderThan(System.currentTimeMillis() - 45L * 24 * 3600 * 1000)
     }
 
     suspend fun backfillIfMissing(settings: com.lumen.app.data.prefs.LumenSettings) {
@@ -248,7 +212,7 @@ class UsageRepository(
             .mapTo(mutableSetOf()) { it.dateEpochDay }
         for (date in TimeUtils.daysInRange(LocalDate.ofEpochDay(earliest), today)) {
             if (date.toEpochDay() !in existing) {
-                persistDay(date, settings.excludedPackages, settings.notificationTracking)
+                persistDay(date, settings.excludedPackages)
             }
         }
     }
@@ -314,13 +278,11 @@ class UsageRepository(
         start: Long,
         end: Long,
         excluded: Set<String>,
-        trackNotifications: Boolean,
         screenOverride: Map<String, Long>? = null,
     ): DayStats {
         val (appMap, pickups) =
             if (screenOverride != null) Pair(screenOverride, pickupsFromEvents(start, end))
             else computeEvents(start, end, excluded)
-        val notifCount = if (trackNotifications) notifDao.countBetween(start, end) else 0
         val focusMinutes = focusDao.getBetween(start, end)
             .sumOf { (it.endEpochMs ?: end).minus(it.startEpochMs).coerceAtLeast(0) / 60000 }
         val apps = appMap.entries
@@ -331,7 +293,6 @@ class UsageRepository(
                     packageName = pkg,
                     label = appInfo.label(pkg),
                     timeMs = ms,
-                    notifications = if (trackNotifications) notifDao.countForApp(pkg, start, end) else 0,
                     hue = Palette.hueFor(pkg),
                 )
             }
@@ -339,7 +300,6 @@ class UsageRepository(
             date = date,
             screenTimeMs = appMap.values.sum(),
             unlocks = pickups,
-            notificationCount = notifCount,
             focusMinutes = focusMinutes.toInt(),
             apps = apps,
         )
@@ -426,7 +386,6 @@ class UsageRepository(
         packageName = packageName,
         label = label,
         timeMs = timeMs,
-        notifications = notifications,
         hue = Palette.hueFor(packageName),
     )
 }

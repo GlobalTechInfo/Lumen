@@ -13,14 +13,12 @@ class InsightEngineTest {
         date: LocalDate,
         screenMinutes: Long,
         unlocks: Int = 0,
-        notifications: Int = 0,
         focusMinutes: Int = 0,
         apps: List<AppUsage> = emptyList(),
     ) = DayStats(
         date = date,
         screenTimeMs = screenMinutes * 60_000,
         unlocks = unlocks,
-        notificationCount = notifications,
         focusMinutes = focusMinutes,
         apps = apps,
     )
@@ -72,25 +70,14 @@ class InsightEngineTest {
                 today.minusDays(1),
                 screenMinutes = 200,
                 apps = listOf(
-                    AppUsage("com.insta", "Instagram", 150 * 60_000, 0, 300f),
-                    AppUsage("com.spotify", "Spotify", 50 * 60_000, 0, 150f),
+                    AppUsage("com.insta", "Instagram", 150 * 60_000, 300f),
+                    AppUsage("com.spotify", "Spotify", 50 * 60_000, 150f),
                 ),
             ),
             day(today, 30),
         )
         val insights = InsightEngine.generate(days, goalMinutes)
         assertTrue(insights.any { it.icon == InsightIcon.APPS })
-    }
-
-    @Test
-    fun notificationOverloadProducesNotificationInsight() {
-        val today = LocalDate.now()
-        val days = listOf(
-            day(today.minusDays(1), 120, notifications = 140),
-            day(today, 30),
-        )
-        val insights = InsightEngine.generate(days, goalMinutes)
-        assertTrue(insights.any { it.icon == InsightIcon.NOTIFICATIONS })
     }
 
     @Test
@@ -113,9 +100,8 @@ class InsightEngineTest {
                 today.minusDays(offset.toLong()),
                 screenMinutes = 100,
                 unlocks = 60,
-                notifications = 150,
                 focusMinutes = 25,
-                apps = listOf(AppUsage("com.a", "A", 80 * 60_000, 0, 10f)),
+                apps = listOf(AppUsage("com.a", "A", 80 * 60_000, 10f)),
             )
         }
         val insights = InsightEngine.generate(days, goalMinutes)

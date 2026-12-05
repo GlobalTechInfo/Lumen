@@ -32,10 +32,6 @@ object Achievements {
         "focus_10", "🧘", "Ten quiet sessions",
         "Ten days with focused minutes to your name.",
     )
-    private val NO_ALERTS = Achievement(
-        "no_alerts", "🔕", "Quiet phone",
-        "A full day with zero notification alerts.",
-    )
     private val PICKUPS_10 = Achievement(
         "pickups_10", "🚫", "Hands off",
         "A day with fewer than ten pickups.",
@@ -48,7 +44,6 @@ object Achievements {
         STREAK_30,
         CALM_DAY,
         FOCUS_10,
-        NO_ALERTS,
         PICKUPS_10,
     )
 
@@ -74,7 +69,6 @@ object Achievements {
         if (streak >= 30) earned += STREAK_30.id
         if (history.any { it.screenTimeMs <= 30 * 60_000L }) earned += CALM_DAY.id
         if (history.count { it.focusMinutes > 0 } >= 10) earned += FOCUS_10.id
-        if (history.any { it.notificationCount == 0 }) earned += NO_ALERTS.id
         if (history.any { it.unlocks < 10 }) earned += PICKUPS_10.id
         return earned
     }

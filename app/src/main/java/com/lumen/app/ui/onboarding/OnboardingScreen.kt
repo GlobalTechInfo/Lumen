@@ -1,7 +1,6 @@
 package com.lumen.app.ui.onboarding
 
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -28,7 +27,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Button
@@ -69,15 +67,13 @@ import kotlinx.coroutines.launch
 fun OnboardingScreen() {
     val container = LocalContainer.current
     val vm: OnboardingViewModel = viewModel(factory = viewModelFactoryFor(container))
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    val pagerState = rememberPagerState(pageCount = { 3 })
     val scope = rememberCoroutineScope()
     var usageGranted by remember { mutableStateOf(vm.hasUsageAccess()) }
-    var notifGranted by remember { mutableStateOf(vm.hasNotificationAccess()) }
     val context = LocalContext.current
 
     LifecycleResumeEffect(Unit) {
         usageGranted = vm.hasUsageAccess()
-        notifGranted = vm.hasNotificationAccess()
         onPauseOrDispose { }
     }
 
@@ -124,45 +120,7 @@ fun OnboardingScreen() {
                         onSecondary = { scope.launch { pagerState.animateScrollToPage(2) } },
                         secondaryLabel = "I've already allowed it",
                     )
-                    2 -> PermissionPage(
-                        icon = Icons.Rounded.Notifications,
-                        title = "Count your notifications",
-                        body = "Optional: Lumen simply counts how many arrive — it never reads them.",
-                        steps = listOf(
-                            "Tap \"Open app settings\" below",
-                            "On it, tap ⋮ → \"Allow restricted settings\"",
-                            "Tap \"Open notification access\" and switch Lumen on",
-                        ),
-                        granted = notifGranted,
-                        grantedLabel = "Notifications enabled",
-                        buttonLabel = "Open app settings",
-                        onPrimary = {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    Uri.parse("package:${context.packageName}"),
-                                ),
-                            )
-                        },
-                        middleSlot = {
-                            OutlinedButton(
-                                onClick = {
-                                    context.startActivity(
-                                        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
-                                    )
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth(0.85f)
-                                    .height(52.dp),
-                            ) {
-                                Text("Open notification access")
-                            }
-                        },
-                        onSecondary = { scope.launch { pagerState.animateScrollToPage(3) } },
-                        secondaryLabel = "Skip for now",
-                    )
-                    else -> DonePage(vm)
+                    2 -> DonePage(vm)
                 }
             }
             Spacer(Modifier.height(40.dp))
@@ -170,7 +128,7 @@ fun OnboardingScreen() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                repeat(4) { i ->
+                repeat(pagerState.pageCount) { i ->
                     Box(
                         Modifier
                             .size(if (i == pagerState.currentPage) 22.dp else 8.dp)
@@ -228,8 +186,8 @@ private fun IntroPage(onNext: () -> Unit) {
         }
         PageTitle("See your day\nin a new light")
         PageBody(
-            "Lumen watches how you use your phone — screen time, pickups, " +
-                "notifications — and turns it into a quiet, beautiful report. " +
+            "Lumen watches how you use your phone — screen time and pickups — " +
+                "and turns it into a quiet, beautiful report. " +
                 "Private by design: everything stays on your device.",
         )
         Spacer(Modifier.height(30.dp))

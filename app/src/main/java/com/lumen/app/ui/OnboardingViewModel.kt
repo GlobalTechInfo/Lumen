@@ -9,16 +9,10 @@ import kotlinx.coroutines.launch
 class OnboardingViewModel(private val container: AppContainer) : ViewModel() {
     fun hasUsageAccess(): Boolean = container.usageRepository.hasUsageAccess()
 
-    fun hasNotificationAccess(): Boolean = container.usageRepository.isNotificationAccessEnabled()
-
     fun complete() {
         viewModelScope.launch {
             container.settingsRepository.setOnboarded()
-            container.usageRepository.persistDay(
-                TimeUtils.today(),
-                emptySet(),
-                container.currentSettings.value.notificationTracking,
-            )
+            container.usageRepository.persistDay(TimeUtils.today(), emptySet())
         }
     }
 }

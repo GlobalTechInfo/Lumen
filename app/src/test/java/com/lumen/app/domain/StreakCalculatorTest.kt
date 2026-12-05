@@ -15,7 +15,6 @@ class StreakCalculatorTest {
         date = date,
         screenTimeMs = screenMinutes * 60_000,
         unlocks = 0,
-        notificationCount = 0,
         focusMinutes = 0,
         apps = emptyList(),
     )
