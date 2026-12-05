@@ -38,9 +38,8 @@ surfaces worth auditing are:
 
 ### Permissions
 
-The app requests usage access, notification access, notifications, Wi-Fi/nearby-device,
-and camera — each with a stated purpose (`README.md`). Notification data is stored
-locally for at most 45 days.
+The app requests usage access, notifications, Wi-Fi/nearby-device, and camera
+— each with a stated purpose (`README.md`).
 
 ## Secrets handling (maintainers)
 
