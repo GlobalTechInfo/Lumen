@@ -186,7 +186,7 @@ fun SettingsScreen() {
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "Find Lumen in the list and switch it on — on newer Android versions " +
-                            "first open app info and allow unrestricted settings from the " +
+                            "first open app info and allow restricted settings from the " +
                             "three dots. Nothing leaves your phone.",
                         style = MaterialTheme.typography.labelMedium,
                         color = TextMuted,

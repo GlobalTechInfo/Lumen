@@ -112,12 +112,13 @@ fun OnboardingScreen() {
                         title = "Read your screen time",
                         body = "Lumen looks at how long apps stay open — never at what's on " +
                             "them. It needs one switch in your system settings. On newer " +
-                            "Android versions that switch is locked until Lumen is allowed " +
-                            "unrestricted settings.",
+                            "Android versions that switch can be locked until Lumen is " +
+                            "allowed restricted settings.",
                         steps = listOf(
-                            "Open Lumen's app info page with the button below",
+                            "If the usage switch is locked, open Lumen's app info page " +
+                                "with the button below",
                             "Tap the three dots in the top right and allow " +
-                                "unrestricted settings",
+                                "restricted settings",
                             "Then open the usage access settings and turn Lumen on",
                         ),
                         granted = usageGranted,

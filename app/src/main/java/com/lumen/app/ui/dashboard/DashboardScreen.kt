@@ -124,7 +124,7 @@ fun DashboardScreen(
                         body = "Lumen can't see your screen time until you switch it on in " +
                             "your phone settings. On newer Android versions, open Lumen's " +
                             "app info first, tap the three dots in the top right, and allow " +
-                            "unrestricted settings. Everything stays on your phone.",
+                            "restricted settings. Everything stays on your phone.",
                     )
                     Spacer(Modifier.height(6.dp))
                     Button(

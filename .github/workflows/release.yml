@@ -2,8 +2,11 @@ name: Release
 
 # Builds and releases a signed APK for every pushed tag.
 #
-#   v1.2.3        -> stable release   (versionCode 1, versionName "1.2.3")
-#   v1.2.3-beta.1 -> prerelease       (versionCode 1, versionName "1.2.3-beta.1")
+# versionCode is derived from the version so every release exceeds the last:
+#   code = major*1000000 + minor*10000 + patch*100 + 99 (stable) or +1 (prerelease)
+#
+#   v1.2.3        -> stable release   (versionCode 1020399, versionName "1.2.3")
+#   v1.2.3-beta.1 -> prerelease       (versionCode 1020301, versionName "1.2.3-beta.1")
 #   v1.2.3-alpha.1, v1.2.3-rc.1 ...   (any -alpha/-beta/-rc suffix is a prerelease)
 #
 # Signing secrets (must exist in the repository):
@@ -41,13 +44,19 @@ jobs:
         id: tag
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          CORE="${VERSION%%-*}"
+          IFS='.' read -r MAJ MIN PATCH <<< "$CORE"
+          MAJ=${MAJ:-0}; MIN=${MIN:-0}; PATCH=${PATCH:-0}
           if [[ "$VERSION" == *-* ]]; then
             PRERELEASE="true"
+            VERSION_CODE=$(( MAJ*1000000 + MIN*10000 + PATCH*100 + 1 ))
           else
             PRERELEASE="false"
+            VERSION_CODE=$(( MAJ*1000000 + MIN*10000 + PATCH*100 + 99 ))
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$VERSION_CODE" >> "$GITHUB_OUTPUT"
 
       - name: Decode signing keystore
         env:
@@ -70,7 +79,7 @@ jobs:
             exit 1
           fi
           ./gradlew :app:assembleRelease --console=plain \
-            -PversionCode=1 \
+            -PversionCode="${{ steps.tag.outputs.versionCode }}" \
             -PversionName="${{ steps.tag.outputs.version }}"
 
       - name: Verify signature

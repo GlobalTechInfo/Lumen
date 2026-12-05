@@ -13,7 +13,7 @@ All notable changes to Lumen are documented here.
   notification counters are dropped, everything else stays on device.
 - Watch sync and JSON exports no longer carry notification counts.
 - The usage-access permission screen now walks through the newer Android
-  flow: open Lumen's app info, allow unrestricted settings from the three
+  flow: open Lumen's app info, allow restricted settings from the three
   dots in the top right, then switch usage access on. The screen now offers
   an "Open app info" button alongside "Open usage access settings"; the
   dashboard and settings fallbacks carry the same hint.
