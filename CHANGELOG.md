@@ -12,10 +12,11 @@ All notable changes to Lumen are documented here.
 - Existing history is preserved through a database migration; only the removed
   notification counters are dropped, everything else stays on device.
 - Watch sync and JSON exports no longer carry notification counts.
-- The usage-access permission screen now explains where the switch lives on
-  newer Android versions (Restricted / Not allowed settings), with the exact
-  steps to find Lumen and allow it; the dashboard and settings fallbacks say
-  the same.
+- The usage-access permission screen now walks through the newer Android
+  flow: open Lumen's app info, allow unrestricted settings from the three
+  dots in the top right, then switch usage access on. The screen now offers
+  an "Open app info" button alongside "Open usage access settings"; the
+  dashboard and settings fallbacks carry the same hint.
 
 ### Fixed
 - Watch pairing: QR scan and pasted link codes now connect. Identity keys are
