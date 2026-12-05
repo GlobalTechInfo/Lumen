@@ -185,7 +185,8 @@ fun SettingsScreen() {
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Find Lumen in the list and switch it on. Nothing leaves your phone.",
+                        "Find Lumen in the list and switch it on — on newer Android versions " +
+                            "it's under Restricted or Not allowed. Nothing leaves your phone.",
                         style = MaterialTheme.typography.labelMedium,
                         color = TextMuted,
                         modifier = Modifier.padding(horizontal = 4.dp),

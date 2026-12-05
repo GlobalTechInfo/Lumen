@@ -12,8 +12,16 @@ All notable changes to Lumen are documented here.
 - Existing history is preserved through a database migration; only the removed
   notification counters are dropped, everything else stays on device.
 - Watch sync and JSON exports no longer carry notification counts.
+- The usage-access permission screen now explains where the switch lives on
+  newer Android versions (Restricted / Not allowed settings), with the exact
+  steps to find Lumen and allow it; the dashboard and settings fallbacks say
+  the same.
 
 ### Fixed
+- Watch pairing: QR scan and pasted link codes now connect. Identity keys are
+  generated with EC (secp256r1) instead of X25519, because Android cannot
+  rebuild X25519 keys from their encoded form, which made every link code
+  undecodable on the other phone.
 - The Declutter "Uninstall" button now opens the system app-info screen with
   the uninstall action (previously it used a non-public intent and did
   nothing).

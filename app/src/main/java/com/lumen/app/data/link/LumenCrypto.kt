@@ -1,7 +1,6 @@
 package com.lumen.app.data.link
 
 import android.util.Base64
-import java.security.GeneralSecurityException
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -21,13 +20,11 @@ object LumenCrypto {
     private const val GCM_TAG_BITS = 128
 
     fun generateKeyPair(): KeyPair {
-        try {
-            return KeyPairGenerator.getInstance("X25519").generateKeyPair()
-        } catch (_: GeneralSecurityException) {
-            val generator = KeyPairGenerator.getInstance("EC")
-            generator.initialize(ECGenParameterSpec("secp256r1"))
-            return generator.generateKeyPair()
-        }
+        // EC secp256r1, not X25519: Android's KeyFactory cannot rebuild
+        // X25519 keys from X.509 bytes, which would break pairing/sync.
+        val generator = KeyPairGenerator.getInstance("EC")
+        generator.initialize(ECGenParameterSpec("secp256r1"))
+        return generator.generateKeyPair()
     }
 
     fun publicKeyBytes(publicKey: PublicKey): ByteArray = publicKey.encoded
