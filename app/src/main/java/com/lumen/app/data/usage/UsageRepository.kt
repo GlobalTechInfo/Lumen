@@ -31,6 +31,9 @@ class UsageRepository(
     private val usm: UsageStatsManager
         get() = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
 
+    // The AppOps op-check API is deprecated with no public non-deprecated
+    // replacement, so the call is suppressed here (scoped, not project-wide).
+    @Suppress("DEPRECATION")
     fun hasUsageAccess(): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = appOps.unsafeCheckOpNoThrow(

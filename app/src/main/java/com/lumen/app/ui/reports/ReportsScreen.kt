@@ -199,7 +199,7 @@ fun ReportsScreen(onAppClick: (String, String) -> Unit) {
                         SectionTitle("Usage heatmap")
                         Spacer(Modifier.height(10.dp))
                         GlassCard {
-                            val maxMinutes = state.hourly.values.maxOfOrNull { row -> row.max() ?: 0 } ?: 0
+                            val maxMinutes = state.hourly.values.maxOfOrNull { row -> row.maxOrNull() ?: 0 } ?: 0
                             Column {
                                 val days = state.hourly.keys
                                 days.forEach { date ->

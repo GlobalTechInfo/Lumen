@@ -552,6 +552,7 @@ class LinkRepository(
                 val listener = object : NsdManager.DiscoveryListener {
                     override fun onDiscoveryStarted(serviceType: String) {}
 
+                    @Suppress("DEPRECATION") // the two-arg resolveService() and getHost() were deprecated in API 33; kept for minSdk 29 support
                     override fun onServiceFound(serviceInfo: NsdServiceInfo) {
                         manager.resolveService(
                             serviceInfo,
