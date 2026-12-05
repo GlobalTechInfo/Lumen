@@ -121,8 +121,10 @@ fun DashboardScreen(
                     EmptyState(
                         icon = Icons.Rounded.SettingsInputAntenna,
                         title = "Allow screen access",
-                        body = "Lumen can't see your screen time until you switch it on " +
-                            "in your phone settings. Everything stays on your phone.",
+                        body = "Lumen can't see your screen time until you switch it on in " +
+                            "your phone settings. On newer Android versions, find Lumen in " +
+                            "the list under Restricted or Not allowed and turn it on. " +
+                            "Everything stays on your phone.",
                     )
                     Spacer(Modifier.height(6.dp))
                     Button(

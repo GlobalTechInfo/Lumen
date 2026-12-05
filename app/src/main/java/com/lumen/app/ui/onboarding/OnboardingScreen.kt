@@ -109,8 +109,16 @@ fun OnboardingScreen() {
                     1 -> PermissionPage(
                         icon = Icons.Rounded.PhoneAndroid,
                         title = "Read your screen time",
-                        body = "Lumen looks at how long apps stay open — never at what's on them. " +
-                            "It needs one switch in your system settings. Everything stays on your phone.",
+                        body = "Lumen looks at how long apps stay open — never at what's on " +
+                            "them. It needs one switch in your system settings. On newer " +
+                            "Android versions that switch lives under Restricted settings, " +
+                            "so it takes one extra step.",
+                        steps = listOf(
+                            "Tap the button below to open your phone settings",
+                            "Find Lumen — on newer Android it's listed under Restricted " +
+                                "or Not allowed",
+                            "Turn Lumen on, then come back — Lumen picks it up automatically",
+                        ),
                         granted = usageGranted,
                         grantedLabel = "Access granted",
                         buttonLabel = "Open phone settings",
