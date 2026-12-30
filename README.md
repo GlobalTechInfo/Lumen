@@ -6,6 +6,8 @@
 
 [![Download APK](https://img.shields.io/badge/Download-APK-amber?style=for-the-badge)](https://github.com/GlobalTechInfo/Lumen/releases/latest)
 
+**Download it and read the docs at [getlumen.surge.sh](https://getlumen.surge.sh).**
+
 **Offline-first screen time. No account. No cloud. No shame.**
 
 Lumen is a private screen-time companion for Android (min SDK 29). It lives entirely on
