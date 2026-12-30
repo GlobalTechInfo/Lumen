@@ -1,0 +1,49 @@
+{
+  "name": "lumen-web",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Marketing website and documentation for Lumen, the offline-first Android screen-time app. Static export deployable to Vercel, Netlify, and Surge, with a direct latest-APK download button.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "fetch:apk": "node scripts/fetch-apk.mjs",
+    "build": "node scripts/fetch-apk.mjs && next build",
+    "build:offline": "node scripts/fetch-apk.mjs --offline && next build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "type-coverage": "type-coverage --detail --strict --at-least 99 --ignore-files \"**/*.d.ts\" --ignore-files \".next/**\" --ignore-files \"next-env.d.ts\" --ignore-files \"scripts/**\" --ignore-files \"out/**\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run format:check && npm run typecheck && npm run type-coverage && npm run lint && npm run test",
+    "deploy:surge": "npm run build && npx -y surge@latest ./out getlumen.surge.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/space-grotesk": "6.0.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
+    "type-coverage": "2.32.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "terser": "5.51.4",
+    "minimatch": "11.0.30"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}
